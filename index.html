@@ -125,7 +125,7 @@ h2.ttl{font-size:30px;margin:34px 0 14px;line-height:1.1}
 .day.done{background:var(--esp);color:#fff}
 .day.plan::after{content:"";position:absolute;bottom:7px;width:5px;height:5px;border-radius:50%;background:var(--blaze)}
 .day.done::after{background:var(--blaze)}
-.day.today{outline:2px solid var(--blaze);background:var(--blaze);color:#fff}
+.day.tday{outline:2px solid var(--blaze);background:var(--blaze);color:#fff}
 .day.miss{background:#fff;border:1px solid var(--line)}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -454,7 +454,7 @@ profil:()=>{const wk=[2,3,5,4,3,5,4,doneWeek()];const favs=S.favs.map(t=>[keyOf(
 
 function calCells(){let h='';for(let i=0;i<6;i++)h+='<span></span>';
  for(let d=1;d<=30;d++){const wd=(d+5)%7;const work=wd<5;let c='day';
-  if(d===TODAY&&!S.done.has(d))c+=' today plan';else if(S.done.has(d))c+=' done';else if(work&&d<TODAY)c+=' miss';else if(work)c+=' plan';
+  if(d===TODAY&&!S.done.has(d))c+=' tday plan';else if(S.done.has(d))c+=' done';else if(work&&d<TODAY)c+=' miss';else if(work)c+=' plan';
   h+=`<span class="${c}">${d}</span>`}
  return h}
 

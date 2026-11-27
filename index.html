@@ -373,21 +373,19 @@ const PROGS=[
  {t:'Strong Core',img:'strongcore',lvl:'Einstieg',weeks:3,desc:'21 Tage für eine stabile, starke Mitte. Ideal zum Start.',units:mkUnits('Core','Ohne Equipment',15)},
  {t:'Ball Sculpt',img:'cat-ball',lvl:'Mittel',weeks:2,desc:'Zwei Wochen mit dem Ball: Balance, Po und Beine.',units:mkUnits('Ball','Ball',10)},
  {t:'Band Burn',img:'cat-band',lvl:'Mittel',weeks:2,desc:'Mit dem Band mehr Widerstand für Arme, Rücken und Beine.',units:mkUnits('Band','Band',10)}];
-const GOALS=['Straffen & formen','Kraft & Haltung','Beweglichkeit','Einfach dranbleiben'];
-const EQS=['Matte','Band','Ball','Kleine Gewichte'];
 const TIMES=['06:30','07:30','12:00','18:30'];
 
 // ---------- Zustand (im Browser gespeichert) ----------
 const KEY='shapeshift_proto_v2';
 const DEF=()=>({logged:false,user:'Anna',done:[2,3,4,6,9,10,11,13,16,17,18,19,20,23,24],
  chals:[{n:'3 Monats Run',of:64,has:15,left:66,off:true}],remind:true,favs:['Ball Balance'],
- prog:{'Strong Core':[0,1,2]},abo:null,onb:null,fb:null});
+ prog:{'Strong Core':[0,1,2]},abo:null,time:'07:30',fb:null});
 let S;try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEF()}
 S.done=new Set(S.done);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,done:[...S.done]}))}catch(e){}};
 const U={filter:'Alle',tab:'Alle',q:'',cur:null};
 const doneWeek=()=>WEEK.filter(w=>S.done.has(w.date)).length;
-const remT=()=>S.onb?.time||'07:30';
+const remT=()=>S.time||'07:30';
 const isFav=t=>S.favs.includes(t);
 
 // Workout-Register: jeder Eintrag hat einen Schlüssel
@@ -407,7 +405,7 @@ const progPct=p=>(S.prog[p.t]||[]).length/p.units.length;
 // ---------- Ansichten ----------
 const R={
 heute:()=>`
- <div class="lbl">Woche 4 · Serie ${doneWeek()+2} Tage${S.onb?' · Fokus: '+esc(S.onb.goal):''}</div>
+ <div class="lbl">Woche 4 · Serie ${doneWeek()+2} Tage</div>
  <h1 class="ttl serif">${greet()}, <i>${esc(S.user)}.</i></h1>
  <div class="hero2">
   <div class="today" data-wo="w2"><div class="meta"><span class="lbl">Heute, Mittwoch</span><span class="lbl">20 Min</span></div>
@@ -456,7 +454,7 @@ plan:()=>`<div class="plan"><div>
  </div></div>`,
 
 profil:()=>{const wk=[2,3,5,4,3,5,4,doneWeek()];const favs=S.favs.map(t=>[keyOf(t),t]).filter(x=>x[0]);return `<div class="prof"><div>
- <div class="row" style="gap:16px"><span class="av" style="width:64px;height:64px;font-size:26px;font-family:'Bodoni Moda',serif">${esc(S.user[0]||'A')}</span><span><b class="serif" style="font-size:30px;font-weight:400">${esc(S.user)}</b><br><small class="muted">Mitglied seit November 2026${S.onb?' · '+esc(S.onb.goal):''}</small></span></div>
+ <div class="row" style="gap:16px"><span class="av" style="width:64px;height:64px;font-size:26px;font-family:'Bodoni Moda',serif">${esc(S.user[0]||'A')}</span><span><b class="serif" style="font-size:30px;font-weight:400">${esc(S.user)}</b><br><small class="muted">Mitglied seit November 2026</small></span></div>
  <div class="stats3" style="margin-top:22px"><div class="tile"><div class="big">${S.done.size+12}</div><small class="lbl muted">Workouts</small></div><div class="tile" style="background:var(--ice)"><div class="big">${(S.done.size+12)*20}</div><small class="lbl muted">Minuten</small></div><div class="tile dk"><div class="big">12</div><small class="lbl" style="color:#fff;opacity:.7">Beste Serie</small></div></div>
  <h2 class="ttl serif">Erfolge</h2>
  <div class="badges">${[['1','Erstes Workout'],['5','5 in einer Woche',doneWeek()<5],['B','Ball Boss'],['30','30 Tage',true]].map(b=>`<span class="badge ${b[2]?'off':''}"><i>${b[0]}</i>${b[1]}</span>`).join('')}</div>
@@ -597,10 +595,10 @@ function checkout(plan){const jahr=plan==='jahr';const price=jahr?'112,00 €':'
   else if(b.id==='payDone'){closeOv();rerender();toast(jahr?'Jahresabo aktiv · 7 Tage gratis':'Monatsabo aktiv · 7 Tage gratis')}}}
 
 // ---------- Willkommensvideo ----------
-const CAPS=[[0,3,'Hi, ich bin Victoria. Schön, dass du da bist!'],[3,6.5,'Fünf Workouts pro Woche. Je 20 Minuten, immer Full Body.'],[6.5,9.5,'Deinen Plan habe ich schon auf dich abgestimmt.'],[9.5,13,'Lass uns loslegen. Wir sehen uns auf der Matte!']];
+const CAPS=[[0,3,'Hi, ich bin Victoria. Schön, dass du da bist!'],[3,6.5,'Fünf Workouts pro Woche. Je 20 Minuten, immer Full Body.'],[6.5,9.5,'Dein Plan für die Woche steht schon bereit.'],[9.5,13,'Lass uns loslegen. Wir sehen uns auf der Matte!']];
 let wDone=null;
 function welcome(after){wDone=after;const v=$('#wvid');$('#wname').textContent=S.user;$('#welcome').classList.remove('hide');$('#welcome').scrollTop=0;v.currentTime=0;v.play().catch(()=>{});wUpd()}
-function wUpd(){const v=$('#wvid');const t=v.currentTime;const c=CAPS.find(x=>t>=x[0]&&t<x[1]);$('#wcap').textContent=c?c[2].replace('auf dich',S.onb?.goal?'auf „'+S.onb.goal+'“':'auf dich'):'';
+function wUpd(){const v=$('#wvid');const t=v.currentTime;const c=CAPS.find(x=>t>=x[0]&&t<x[1]);$('#wcap').textContent=c?c[2]:'';
  $('#wprg').style.width=(v.duration?t/v.duration*100:0)+'%';$('#wplay').classList.toggle('paused',v.paused)}
 function wClose(){const v=$('#wvid');v.pause();$('#welcome').classList.add('hide');const f=wDone;wDone=null;if(f)f()}
 
@@ -625,25 +623,6 @@ function finish(){const w=U.cur;$('#player').classList.add('hide');
  const y=$('#yay');y.querySelectorAll('.conf').forEach(c=>c.remove());
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let k=0;k<70;k++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';y.appendChild(c)}}
 
-// ---------- Onboarding ----------
-function onboarding(){const o={step:0,goal:null,eq:['Matte'],time:'07:30'};const side=$('#lgSide');const orig=side.innerHTML;
- const draw=()=>{const st=o.step;
-  const dots=`<div class="odots">${[0,1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
-  let body='';
-  if(st===0)body=`<h1 class="serif">Was ist dein <i>Ziel?</i></h1><p class="muted">Victoria stellt deine Woche darauf ein.</p><div class="opts">${GOALS.map(g=>`<button class="opt ${o.goal===g?'on':''}" data-o="goal" data-v="${g}">${g}</button>`).join('')}</div>`;
-  if(st===1)body=`<h1 class="serif">Was hast du <i>zuhause?</i></h1><p class="muted">Mehrfachauswahl. Fehlendes ersetzen wir durch Varianten ohne Equipment.</p><div class="opts">${EQS.map(g=>`<button class="opt ${o.eq.includes(g)?'on':''}" data-o="eq" data-v="${g}">${g}</button>`).join('')}</div>`;
-  if(st===2)body=`<h1 class="serif">Wann sollen wir dich <i>erinnern?</i></h1><p class="muted">Jeden Trainingstag, Montag bis Freitag.</p><div class="opts">${TIMES.map(g=>`<button class="opt ${o.time===g?'on':''}" data-o="time" data-v="${g}">${g} Uhr</button>`).join('')}</div>`;
-  if(st===3)body=`<h1 class="serif">Dein Plan <i style="color:var(--blaze)">steht.</i></h1><div class="sum"><div><small class="lbl muted">Rhythmus</small><b>5 × 20 Min</b><span>Mo bis Fr, immer Full Body</span></div><div><small class="lbl muted">Fokus</small><b>${esc(o.goal)}</b></div><div><small class="lbl muted">Equipment</small><b>${esc(o.eq.join(', ')||'Ohne')}</b></div><div><small class="lbl muted">Erinnerung</small><b>${o.time} Uhr</b></div></div>`;
-  const can=st===0?!!o.goal:st===1?true:true;
-  side.innerHTML=`<div class="lbl muted">Hallo ${esc(S.user)} · Schritt ${st+1} von 4</div>${dots}${body}
-  <div class="row" style="margin-top:22px"><button class="btn or" id="oNext" ${can?'':'disabled style="opacity:.4"'}>${st===3?'Los geht’s':'Weiter'}</button>${st>0?'<button class="btn" id="oBack" style="color:var(--mute)">Zurück</button>':''}</div>`};
- draw();
- side.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.o==='eq'){const v=b.dataset.v;o.eq=o.eq.includes(v)?o.eq.filter(x=>x!==v):[...o.eq,v];draw()}
-  else if(b.dataset.o){o[b.dataset.o]=b.dataset.v;draw()}
-  else if(b.id==='oBack'){o.step--;draw()}
-  else if(b.id==='oNext'&&!b.disabled){if(o.step<3){o.step++;draw()}else{S.onb={goal:o.goal,eq:o.eq,time:o.time};S.logged=true;save();side.onclick=null;side.innerHTML=orig;bindLogin();welcome(()=>enterApp('Dein Plan steht. Viel Spaß, '+S.user+'!'))}}}}
-
 function enterApp(msg){$('#login').classList.add('hide');$('#app').classList.remove('hide');go(location.hash.slice(1)||'heute');if(msg)toast(msg)}
 
 // ---------- Events ----------
@@ -658,7 +637,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-wo]
  else if(d.tab){U.tab=d.tab;rerender()}
  else if(d.prog!==undefined)progDetail(+d.prog);
  else if(d.run!==undefined)runDetail(+d.run);
- else if(d.time){S.onb={...(S.onb||{goal:'Einfach dranbleiben',eq:['Matte']}),time:d.time};S.remind=true;save();rerender();toast('Erinnerung um '+d.time+' Uhr')}
+ else if(d.time){S.time=d.time;S.remind=true;save();rerender();toast('Erinnerung um '+d.time+' Uhr')}
  else if(b.id==='newCh')newChallenge();
  else if(b.id==='wAgain')welcome(null);
  else if(b.id==='startWo')openPlayer();
@@ -688,7 +667,7 @@ function bindLogin(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const reg=b.dataset.mode==='reg';$('#lgStart').classList.add('hide');$('#lgForm').classList.remove('hide');$('#lgName').classList.toggle('hide',!reg);$('#lgForm').dataset.reg=reg?'1':'';$('#lgBtn').textContent=reg?'Konto erstellen · 7 Tage gratis':'Anmelden'});
  $('#lgBack').onclick=()=>{$('#lgForm').classList.add('hide');$('#lgStart').classList.remove('hide')};
  $('#lgForm').onsubmit=e=>{e.preventDefault();const reg=!!$('#lgForm').dataset.reg;const n=$('#fName').value.trim();S.email=$('#fMail').value.trim().slice(0,60);
-  if(reg){if(n)S.user=n.slice(0,24);S.onb=null;save();onboarding()}
+  if(reg){if(n)S.user=n.slice(0,24);S.logged=true;save();welcome(()=>enterApp('Willkommen, '+S.user+'!'))}
   else{S.logged=true;save();enterApp('Willkommen zurück, '+S.user+'!')}}}
 bindLogin();
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(R[v]&&v!==cur&&!$('#app').classList.contains('hide'))go(v,false)});
